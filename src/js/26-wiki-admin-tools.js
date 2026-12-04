@@ -15,7 +15,7 @@ const EVC=['#7c5cff','#12b6ee','#e8590c','#d6336c','#0ca678','#f08c00'];
 const evCol=e=>{let h=0;String((e&&e.title)||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))%997});return EVC[h%EVC.length]};
 
 let tdet='',tdm={};
-const tkRow=k=>`<div class="row"><div><b class="tk">${esc(k.x)}</b><br><span class="mut">${esc(nameOf(k.who))} (${esc(k.t)})</span></div><div>${stat(k)}${dueTxt(k)}<div class="mut">Last change ${ago((k.lc||{}).at||0)}</div></div></div>`;
+const tkRow=k=>`<div class="row"><div><b class="tk">${esc(k.x)}</b><br><span class="mut">${esc(whoNames(k))} (${esc(k.t)})</span></div><div>${stat(k)}${dueTxt(k)}<div class="mut">Last change ${ago((k.lc||{}).at||0)}</div></div></div>`;
 const tileB=(id,n,l,c,ls)=>{const arr=Array.isArray(n)?n:null,key=id+'|'+l;tdm[key]=ls||arr||[];return `<button type="button" class="tile ${c||''} ${tdet==key?'tsel':''}" data-tl="${esc(key)}" aria-pressed="${tdet==key}"><b>${arr?arr.length:n}</b>${l}</button>`};
 const tdetail=id=>{if(!tdet.startsWith(id+'|'))return '';const ls=tdm[tdet]||[];return `<section><h3>${esc(tdet.slice(id.length+1))} <span class="mut">(${ls.length})</span></h3>${ls.length?ls.map(x=>x.item?rcard(x,''):tkRow(x)).join(''):'<p class="mut">Nothing here.</p>'}<p><button data-tl="${esc(tdet)}">Close</button></p></section>`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tl]');if(!b||screen!='app')return;e.stopPropagation();e.preventDefault();tdet=tdet==b.dataset.tl?'':b.dataset.tl;draw(1)},true);
