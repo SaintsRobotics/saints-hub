@@ -14,8 +14,8 @@ try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.creden
 catch(err){rmBusy=false;rmMsg=err.code=='auth/too-many-requests'?'Too many tries. Wait a few minutes. Nobody was removed.':'That PIN is not right. Nobody was removed.';draw(1);return}
 rmMsg='Removing '+t.n+'. Do not close this page...';draw(1);
 const nm=t.n,bad=[],tr=async(what,f)=>{try{await f()}catch(err){console.error(what,err);bad.push(what)}};
-for(const k of tasks.filter(k=>k.who==id))await tr('a task',()=>updateDoc(doc(db,'tasks',k.id),{who:''}));
-for(const k of tasks.filter(k=>k.who!=id&&(k.helpMap||{})[id]!==undefined))await tr('a help request',()=>updateDoc(doc(db,'tasks',k.id),{['helpMap.'+id]:deleteField()}));
+for(const k of tasks.filter(k=>mem(k,id))){const rest=(k.co||[]).filter(x=>x!=id),u={};if(k.who==id){u.who=rest[0]||'';u.co=rest.slice(1)}else u.co=rest;if((k.didBy||{})[id])u['didBy.'+id]=deleteField();await tr('a task',()=>updateDoc(doc(db,'tasks',k.id),u))}
+for(const k of tasks.filter(k=>!mem(k,id)&&(k.helpMap||{})[id]!==undefined))await tr('a help request',()=>updateDoc(doc(db,'tasks',k.id),{['helpMap.'+id]:deleteField()}));
 for(const dd of Object.keys(att).filter(x=>(att[x]||[]).includes(id)||((attT[x]||{})[id])))await tr('check-in records',()=>updateDoc(doc(db,'attendance',dd),{present:arrayRemove(id),['times.'+id]:deleteField()}));
 for(const s of cad.filter(s=>(s.mem||[]).includes(id)||((s.ans||{})[id])))await tr('a CAD group',()=>updateDoc(doc(db,'cadsub',s.id),{mem:arrayRemove(id),['ans.'+id]:deleteField()}));
 for(const i of retro.ai.filter(i=>i.claim==id))await tr('a Stand-up item',()=>updateDoc(doc(db,'ritems',i.id),{claim:'',did:'',didOn:''}));

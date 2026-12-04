@@ -1,5 +1,5 @@
 /* ===================== Dashboard ===================== */
-function vDash(){const m=me(),ts=tabs(),ll=people.filter(isLead),my=tasks.filter(k=>k.who==cur),openN=my.filter(k=>k.s!='done').length,blk=my.filter(k=>k.s=='blocked').length,w=m.ti=='Head mentor'?wins.filter(x=>x.toHead):wins,ns=notes.filter(n=>n.to==cur).sort((a,b)=>b.at-a.at),open=ns.filter(n=>!n.read&&!closed(n)),ms=nextMeets(3),all=cnt(tasks),ord={blocked:0,progress:1,todo:2,done:3};
+function vDash(){const m=me(),ts=tabs(),ll=people.filter(isLead),my=tasks.filter(k=>mem(k,cur)),openN=my.filter(k=>k.s!='done').length,blk=my.filter(k=>k.s=='blocked').length,w=m.ti=='Head mentor'?wins.filter(x=>x.toHead):wins,ns=notes.filter(n=>n.to==cur).sort((a,b)=>b.at-a.at),open=ns.filter(n=>!n.read&&!closed(n)),ms=nextMeets(3),all=cnt(tasks),ord={blocked:0,progress:1,todo:2,done:3};
 const dN=k=>k.due?Math.round((new Date(k.due+'T12:00:00')-new Date(TODAY+'T12:00:00'))/864e5):999;
 const ml=my.slice().sort((a,b)=>(a.s=='done')-(b.s=='done')||dN(a)-dN(b)||ord[a.s]-ord[b.s]);
 const dueB=k=>{if(!k.due||k.s=='done')return '';const n=dN(k);return `<span class="b ${n<0?'s-blocked':n<=3?'s-progress':''}">${n<0?'Overdue by '+(-n)+'d':n==0?'Due today':n==1?'Due tomorrow':'Due '+fd(k.due)}</span>`};

@@ -25,8 +25,8 @@ if(d.tab)return tabs().includes(d.tab);
 if(d.in)return chk(m,byId(d.in)||{});
 if(d.add)return S.includes(d.add)&&add(m,d.add);
 if(d.take){const k=K(d.take);return !!k&&!k.who&&add(m,k.t)&&can(m,m)&&fits(m,k.t)}
-if(d.save||d.none){const k=K(d.save||d.none);return !!k&&k.who==cur}
-if(d.focus){const k=K(d.focus);return !!k&&k.who==cur}
+if(d.save||d.none){const k=K(d.save||d.none);return !!k&&mem(k,cur)}
+if(d.focus){const k=K(d.focus);return !!k&&mem(k,cur)}
 if(d.rev||'own' in d||'pinreset' in d||'actgo' in d)return own;
 if(d.dl||d.dok)return isHeadUid();
 if('addp' in d)return m.r=='owner'||(m.r=='mentor'&&['member','lead','captain','mentor','admin'].includes(($('#pr')||{}).value))||(m.r=='core'&&['member','lead','captain'].includes(($('#pr')||{}).value));
@@ -37,7 +37,7 @@ if(d.ordp){const r=Q(d.ordp);return !!r&&r.status=='delegated'&&r.ordBy==cur}
 if(d.ord){const r=Q(d.ord);return !!r&&((r.status=='approved'&&isHead(m))||(['delegated','inprogress'].includes(r.status)&&r.ordBy==cur))}
 if(d.adone)return canDone(m);
 if('cgrant' in d||'clock' in d||'cnew' in d)return ['core','owner'].includes(m.r);
-if(d.hask||d.hrm){const k=K((d.hask||d.hrm).split(':')[0]);return !!k&&k.who==cur}
+if(d.hask||d.hrm){const k=K((d.hask||d.hrm).split(':')[0]);return !!k&&mem(k,cur)}
 if(d.hans){const n=N(d.hans.split(':')[0]);return !!n&&n.to==cur}
 if(d.nread){const n=N(d.nread);return !!n&&n.to==cur}
 if(d.exp)return ['owner','mentor','core','admin'].includes(m.r);
@@ -50,7 +50,7 @@ if('pinchg' in d||'alset' in d||'alclr' in d)return cur==real;
 return true}
 function allowChange(t){const d=t.dataset,m=me(),R=byId(real),own=R&&R.r=='owner'&&cur==real,K=i=>tasks.find(k=>k.id==i);
 if(!real||screen!='app')return true;
-if(d.ss||d.days){const k=K(d.ss||d.days);return !!k&&k.who==cur}
+if(d.ss||d.days){const k=K(d.ss||d.days);return !!k&&mem(k,cur)}
 if(d.due){const k=K(d.due),p=k&&byId(k.who);return !!p&&add(m,k.t)&&can(m,p)&&dueOK(m,p)}
 if(d.as){const k=K(d.as);if(!k||!add(m,k.t))return false;const p=t.value&&byId(t.value);return !t.value||t.value==k.who||(!!p&&can(m,p)&&fits(p,k.t))}
 if(t.id=='rule'||t.id=='idle'||'roster' in d)return own;
