@@ -13,7 +13,7 @@ const myUser=()=>auth&&auth.currentUser&&auth.currentUser.email?auth.currentUser
 const weakPin=(pin,r)=>{if(pin.length<minPin(r))return privileged(r)?'Owners, mentors, core admins and admins need a PIN of at least 10 characters.':'A PIN needs at least 6 characters. Six digits is fine.';if(pin.length>64)return 'That PIN is too long.';if(/^(.)\1+$/.test(pin)||'0123456789012345'.includes(pin)||'9876543210987654'.includes(pin)||/^(password|saints1899|qwerty|letmein|iloveyou)/i.test(pin)||pin.toLowerCase()==myUser())return 'That PIN is too easy to guess. Avoid repeated or counting characters.';return ''};
 const secEv=(text,p)=>{secLog.unshift({at:Date.now(),who:p?p.n:'',text});if(secLog.length>80)secLog.length=80};
 const ini=n=>String(n).replace(/^(Mdm|Mr|Ms|Mrs|Dr)\.?\s+/,'').split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
-const sessLeft=()=>IDLE_MIN*60000-(Date.now()-lastAct);
+const sessLeft=()=>window.ivKeepOn&&window.ivKeepOn()?IDLE_MIN*60000:IDLE_MIN*60000-(Date.now()-lastAct);
 const sessTxt=()=>'Auto sign-out in '+Math.max(1,Math.ceil(sessLeft()/60000))+' min';
 async function signOut(reason){const R=byId(real);if(R)secEv(reason?'Signed out automatically (no activity)':'Signed out',R);simsg=reason||'';document.body.classList.remove('navopen');try{await fbSignOut(auth)}catch(e){}}
 const isHead=m=>m.ti=='Head mentor'||m.r=='owner';
