@@ -75,10 +75,10 @@ await setDoc(doc(db,'retro','meta'),{name:name||'Retrospective',lock:true,editor
 /* New logins are made with a second copy of the app, so the owner stays signed in. */
 async function newLogin(email,pin){app2=app2||initializeApp(cfg,'second');const a=getAuth(app2);const c=await createUserWithEmailAndPassword(a,email,pin);await signOut2(a);return c.user.uid}
 const signOut2=a=>fbSignOut(a);
-async function mkUser(n,r,ti,t,g,lim){let u,id,pin=mkpin();for(let k=0;k<5;k++){u=mkuser();try{id=await newLogin(u+DOM,pin);break}catch(err){if(err.code!='auth/email-already-in-use'||k==4)throw err}}await setDoc(doc(db,'users',id),{n,r,ti,t,g,lim:lim||null,added:TODAY,mustChange:true});return{u,pin,uid:id}}
+async function mkUser(n,r,ti,t,g,lim){let u,id,pin=mkpin();for(let k=0;k<5;k++){u=mkuser();try{id=await newLogin(u+DOM,pin);break}catch(err){if(err.code!='auth/email-already-in-use'||k==4)throw err}}await setDoc(doc(db,'users',id),{n,r,ti,t,ts:t?[t]:[],g,lim:lim||null,added:TODAY,mustChange:true});return{u,pin,uid:id}}
 /* A forgotten PIN gets a brand new login. Everything that pointed at the old one is moved to the new one. */
 async function reissue(old){const p=byId(old);if(!p)throw new Error('That person was not found.');const pin=mkpin();let u,nu;for(let k=0;k<5;k++){u=mkuser();try{nu=await newLogin(u+DOM,pin);break}catch(err){if(err.code!='auth/email-already-in-use'||k==4)throw err}}
-await setDoc(doc(db,'users',nu),{n:p.n,r:p.r,ti:p.ti,t:p.t,g:p.g,lim:p.lim||null,added:p.added||'',mustChange:true});
+await setDoc(doc(db,'users',nu),{n:p.n,r:p.r,ti:p.ti,t:p.t,ts:subsOf(p),g:p.g,lim:p.lim||null,added:p.added||'',mustChange:true});
 const W=[];
 for(const k of tasks){const u2={};if(k.who==old)u2.who=nu;if((k.help||[]).some(h=>h.id==old)){const m=Object.fromEntries((k.help||[]).map(h=>[h.id==old?nu:h.id,h.r]));u2.helpMap=m}if(Object.keys(u2).length)W.push(updateDoc(doc(db,'tasks',k.id),u2))}
 for(const r of reqs){const u2={};if(r.by==old)u2.by=nu;if(r.ordBy==old)u2.ordBy=nu;if(Object.keys(u2).length)W.push(updateDoc(doc(db,'reqs',r.id),u2))}
@@ -142,7 +142,7 @@ trio([['TASK UPDATES TODAY',upd.length,Bl],['TASKS BLOCKED NOW',blocked,blocked?
 const info=(k,v)=>sm.push({h:22,cells:[{v:'  '+k,s:{b:1,bg:'F4F7FB',bd:1,al:'left'}},{v:'',s:{bg:'F4F7FB',bd:1}},{v:v,s:{bd:1,al:'left'}},...bl(3,{bd:1})]});
 info('Date',fl(day));info('Downloaded',new Date().toLocaleString());info('Attendance recorded',rec?'Yes':'No');info('Open parts requests',reqs.filter(r=>['pending','approved','ordered','delegated','inprogress'].includes(r.status)).length);
 const s0={name:'Summary',cols:[18,12,18,12,18,12],rows:sm,merges:['A1:F1','A2:F2',...[4,7].flatMap(r=>['A'+r+':B'+r,'C'+r+':D'+r,'E'+r+':F'+r,'A'+(r+1)+':B'+(r+1),'C'+(r+1)+':D'+(r+1),'E'+(r+1)+':F'+(r+1)]),...[10,11,12,13].map(r=>'A'+r+':B'+r),...[10,11,12,13].map(r=>'C'+r+':F'+r)]};
-const sub=p=>p.t||(p.g=='eng'?'Engineering':p.g=='comm'?'Communications':'');
+const sub=p=>subsOf(p).join(' + ')||(p.g=='eng'?'Engineering':p.g=='comm'?'Communications':'');
 const upCols=[{t:'Section',w:16},{t:'Task',w:36,wrap:1,bold:1},{t:'Assigned to',w:24},{t:'Status',w:22,al:'center'},{t:'Due date',w:12,al:'center'},{t:'What was done',w:50,wrap:1},{t:'Plan for next meeting',w:40,wrap:1},{t:'Last change',w:40,wrap:1}];
 const sh=[s0,attSheets(day,1)[0],null];
 // status colour needs the raw status

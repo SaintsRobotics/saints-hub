@@ -31,7 +31,7 @@ files=[{name:'[Content_Types].xml',data:U(H+'<Types xmlns="http://schemas.openxm
 return zip(files)}
 return{book,colL}})();
 function attSheets(day,one){const pres=att[day]||[],all=people.filter(p=>!isMentor(p)).sort((a,b)=>a.n.localeCompare(b.n)),rec=!!att[day],here=all.filter(p=>pres.includes(p.id)).length,away=rec?all.length-here:0,
-sub=p=>p.t||(p.g=='eng'?'Engineering':p.g=='comm'?'Communications':''),role=p=>p.ti||RL[p.r],
+sub=p=>subsOf(p).join(' + ')||(p.g=='eng'?'Engineering':p.g=='comm'?'Communications':''),role=p=>p.ti||RL[p.r],
 NAVY='17375E',B1={bd:1,al:'left'},TC={Mechanical:'FBE3D6',Electrical:'FFF2CC',Programming:'DDEBF7',Business:'E4DFEC',Imagery:'E2F0D9',Engineering:'DDEBF7',Communications:'E4DFEC'},
 H=t=>({v:t,s:{b:1,c:'FFFFFF',bg:NAVY,al:'center',bd:1,sz:12}}),
 long=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
