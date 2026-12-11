@@ -8,7 +8,8 @@ const jsDir = path.join(root, 'src/js');
 const app = fs.readdirSync(jsDir).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(jsDir, f), 'utf8')).join('');
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/logo.png')).toString('base64');
 let html = rd('src/index.html');
-const parts = { '/*@STYLES*/': rd('src/styles.css'), '/*@APP*/': app, '{{LOGO}}': logo };
+const parts = { '/*@STYLES*/': rd('src/styles.css') + '
+' + rd('src/styles-inventory.css'), '/*@APP*/': app, '{{LOGO}}': logo };
 for (const [k, v] of Object.entries(parts)) {
   if (!html.includes(k)) throw new Error('Template marker missing: ' + k);
   html = html.split(k).join(v); // split/join so "$" in the code is never treated specially
