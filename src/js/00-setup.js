@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,setPersistence,browserSessionPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut as fbSignOut,onAuthStateChanged,updatePassword,createUserWithEmailAndPassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc,getDocs,query,where,orderBy,limit,arrayUnion,arrayRemove,deleteField,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc,getDocs,query,where,orderBy,limit,arrayUnion,arrayRemove,deleteField,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 /* Your Firebase settings live in firebase-config.js, so updating this page never overwrites them. */
 const cfg=window.FIREBASE_CONFIG||null;
 const CONFIGURED=!!(cfg&&cfg.apiKey&&cfg.projectId&&!/PASTE/i.test(JSON.stringify(cfg)));
