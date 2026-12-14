@@ -11,8 +11,6 @@ function wUndo(m){const p=pgOf();if(!p||!isMod(m))return;const rv=wrevs.filter(v
 const wkTools=pg=>{if(pg.removed)return '';const bl=wParts(pg.body).filter((x,i)=>i%2==0),rv=wrevs.filter(v=>v.page==pg.id).sort((a,b)=>b.at-a.at);
 return `<details class="w-adm" ${wbe>=0?'open':''}><summary><b>Admin tools: sections and changes</b></summary><p class="mut">Take down or fix one section without touching the rest. Every change is saved in History, so it can be brought back.</p>${rv.length>1?`<p><button data-wundo>Undo the last change</button> <span class="mut">Goes back to the version before the latest edit by ${esc(rv[0].by)}, ${when(rv[0].at)}.</span></p>`:''}${bl.map((b,i)=>wbe==i?`<div class="card"><textarea id="wbet" rows="${Math.min(12,Math.max(3,b.split('\n').length+1))}" style="width:100%">${esc(b)}</textarea><p><button class="sel" data-wbsv="${i}">Save section</button> <button data-wbx>Cancel</button></p></div>`:`<div class="row"><div style="white-space:pre-wrap;max-height:120px;overflow:auto;flex:1">${esc(b.length>300?b.slice(0,300)+'...':b)}</div><span><button data-wbed="${i}">Edit</button> <button data-wbrm="${i}">Take down</button></span></div>`).join('')}</details>`};
 
-const EVC=['#7c5cff','#12b6ee','#e8590c','#d6336c','#0ca678','#f08c00'];
-const evCol=e=>{let h=0;String((e&&e.title)||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))%997});return EVC[h%EVC.length]};
 
 let tdet='',tdm={};
 const tkRow=k=>`<div class="row"><div><b class="tk">${esc(k.x)}</b><br><span class="mut">${esc(whoNames(k))} (${esc(k.t)})</span></div><div>${stat(k)}${dueTxt(k)}<div class="mut">Last change ${ago((k.lc||{}).at||0)}</div></div></div>`;

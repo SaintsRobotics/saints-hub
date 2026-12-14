@@ -3,7 +3,7 @@
    from the database and writes only what changed. Snapshots from the database replace the lists. */
 const san=(o,ex=['body'])=>JSON.parse(JSON.stringify(o),(k,v)=>typeof v=='string'&&!ex.includes(k)?v.replace(/[<>]/g,''):v);
 const cl=o=>JSON.parse(JSON.stringify(o)),okUrl=u=>/^https?:\/\//i.test(u||'');
-const F={users:['n','r','ti','t','g','lim','added','mustChange','layout','fo','dash'],tasks:['t','x','who','s','d','due','lc','did','didOn','plan','files','toHead','desc','by','cad','co'],reqs:['kind','sub','item','vendor','qty','unit','icost','taxp','tax','ship','link','cost','prio','orderBy','needBy','note','info','by','status','ordBy'],events:['date','title','time','plan','by'],notes:['to','tid','kind','text','note','at','read'],log:['at','by','text','tid'],wins:['at','text','toHead','t','by'],wiki:['title','cat','sub','theme','ua','by','at','removed','body','eby','eat','n'],wrev:['page','text','ua','by','at','note']};
+const F={users:['n','r','ti','t','g','lim','added','mustChange','layout','fo','dash'],tasks:['t','x','who','s','d','due','lc','did','didOn','plan','files','toHead','desc','by','cad','co'],reqs:['kind','sub','item','vendor','qty','unit','icost','taxp','tax','ship','link','cost','prio','orderBy','needBy','note','info','by','status','ordBy'],events:['date','title','time','plan','by','kind','col'],exps:['date','mentor','by','note','urgent','at'],notes:['to','tid','kind','text','note','at','read'],log:['at','by','text','tid'],wins:['at','text','toHead','t','by'],wiki:['title','cat','sub','theme','ua','by','at','removed','body','eby','eat','n'],wrev:['page','text','ua','by','at','note']};
 const ARR=['votes','present','co'];
 let season=[],sCfg={},seasonOpen=false,dashEdit=false;
 const seasonMap=()=>{const m={},c={};if(sCfg.kickoff!==undefined)c.kickoff=sCfg.kickoff;if(sCfg.end!==undefined)c.end=sCfg.end;['c1n','c1d','c2n','c2d','c3n','c3d'].forEach(k=>{if(sCfg[k]!==undefined)c[k]=sCfg[k]});if(Object.keys(c).length)m.cfg=c;season.forEach(i=>{m[i.id]={date:i.date,title:i.title,note:i.note||'',cat:i.cat||'Other'}});return m};
@@ -29,7 +29,7 @@ if(!o.keep&&!o.nodel)for(const id in prev)if(!(id in cur))ops.push(deleteDoc(doc
 last[name]=J(cur);return Promise.all(ops)}
 let syncing=Promise.resolve();
 function syncOut(){if(screen!='app'||!byId(real)||!db)return;log.forEach(e=>{if(!e.id)e.id=uidn()});
-const run=()=>Promise.all([pushMap('users','users',ent(people,F.users)),pushMap('tasks','tasks',ent(tasks,F.tasks,hm)),pushMap('reqs','reqs',ent(reqs,F.reqs)),pushMap('events','events',ent(events,F.events)),pushMap('comp','comp',ent(comp,CF)),pushMap('notes','notes',ent(notes,F.notes)),pushMap('log','log',ent(log,F.log),{nodel:1}),pushMap('wins','wins',ent(wins,F.wins),{nodel:1}),pushMap('wiki','wiki',ent(wiki,F.wiki),{nodel:1}),pushMap('wrev','wrev',ent(wrevs,F.wrev),{nodel:1}),pushMap('att','attendance',attMap(),{keep:1}),pushMap('days','days',cl(days)),pushMap('av','avail',cl(av)),pushMap('ri','ritems',riMap()),pushMap('meta','retro',metaMap(),{up:1}),pushMap('cfg','config',cfgMap(),{up:1}),pushMap('season','season',seasonMap()),pushMap('cad','cadsub',ent(cad,CADF)),pushMap('cadms','cadms',ent(cadms,CMF))]);
+const run=()=>Promise.all([pushMap('users','users',ent(people,F.users)),pushMap('tasks','tasks',ent(tasks,F.tasks,hm)),pushMap('reqs','reqs',ent(reqs,F.reqs)),pushMap('events','events',ent(events,F.events)),pushMap('exps','experts',ent(exps,F.exps)),pushMap('comp','comp',ent(comp,CF)),pushMap('notes','notes',ent(notes,F.notes)),pushMap('log','log',ent(log,F.log),{nodel:1}),pushMap('wins','wins',ent(wins,F.wins),{nodel:1}),pushMap('wiki','wiki',ent(wiki,F.wiki),{nodel:1}),pushMap('wrev','wrev',ent(wrevs,F.wrev),{nodel:1}),pushMap('att','attendance',attMap(),{keep:1}),pushMap('days','days',cl(days)),pushMap('av','avail',cl(av)),pushMap('ri','ritems',riMap()),pushMap('meta','retro',metaMap(),{up:1}),pushMap('cfg','config',cfgMap(),{up:1}),pushMap('season','season',seasonMap()),pushMap('cad','cadsub',ent(cad,CADF)),pushMap('cadms','cadms',ent(cadms,CMF))]);
 syncing=syncing.then(run).catch(e=>{msg=friendly(e);draw(2)})}
 const friendly=e=>e&&e.code=='permission-denied'?'The database did not allow that change. Your change was not saved. If you think you should be able to do this, tell an owner.':(e&&(e.message||e.code))||String(e);
 function derive(){const ds=Object.keys(att).filter(d=>d!=TODAY).sort().reverse(),tod=att[TODAY]||[];
@@ -53,6 +53,8 @@ on(collection(db,'cadsub'),q=>{cad=q.docs.map(d=>({id:d.id,...san(d.data())}));b
 on(collection(db,'cadms'),q=>{cadms=q.docs.map(d=>({id:d.id,...san(d.data())}));base('cadms',ent(cadms,CMF));draw()});
 on(collection(db,'days'),q=>{days={};q.docs.forEach(d=>days[d.id]=san(d.data()));base('days',cl(days));draw()});
 on(collection(db,'avail'),q=>{av={};q.docs.forEach(d=>av[d.id]=san(d.data()));base('av',cl(av));draw()});
+on(collection(db,'signups'),q=>{su={};q.docs.forEach(d=>su[d.id]=san(d.data()));draw()});
+on(collection(db,'experts'),q=>{exps=q.docs.map(d=>({id:d.id,...san(d.data())}));base('exps',ent(exps,F.exps));draw()});
 on(query(collection(db,'notes'),where('to','==',uid)),q=>{notes=q.docs.map(d=>({id:d.id,...san(d.data())}));base('notes',ent(notes,F.notes));draw()});
 on(collection(db,'rounds'),q=>{past=q.docs.map(d=>({id:d.id,...san(d.data())})).sort((a,b)=>(b.at||0)-(a.at||0));draw()});
 let ri=null,rr='';on(doc(db,'retro','meta'),d=>{const m=d.data()||{};if(m.name)retro.name=m.name;retro.lock=m.lock!==false;retro.editor=m.editor||null;retro.round=m.round||'r1';base('meta',metaMap());
@@ -84,6 +86,8 @@ for(const k of tasks){const u2={};if(k.who==old)u2.who=nu;if((k.help||[]).some(h
 for(const r of reqs){const u2={};if(r.by==old)u2.by=nu;if(r.ordBy==old)u2.ordBy=nu;if(Object.keys(u2).length)W.push(updateDoc(doc(db,'reqs',r.id),u2))}
 for(const d of Object.keys(att))if(att[d].includes(old)){const r=doc(db,'attendance',d);W.push(updateDoc(r,{present:arrayRemove(old)}).then(()=>updateDoc(r,{present:arrayUnion(nu)})))}
 for(const d of Object.keys(av))if(av[d][old]){W.push(setDoc(doc(db,'avail',d),{[nu]:av[d][old],[old]:deleteField()},{merge:true}))}
+for(const d of Object.keys(su))if(su[d][old]){W.push(setDoc(doc(db,'signups',d),{[nu]:su[d][old],[old]:deleteField()},{merge:true}))}
+for(const x of exps)if(x.mentor==old){W.push(updateDoc(doc(db,'experts',x.id),{mentor:nu}))}
 await Promise.all(W);
 await deleteDoc(doc(db,'users',old));
 if(p.ti=='Head mentor'||headUid==old)await setDoc(doc(db,'config','main'),{headMentorUid:nu},{merge:true});

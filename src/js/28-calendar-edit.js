@@ -3,7 +3,7 @@ let evE='',evDq='',avE='';
 const evOK=e=>{const m=me();return !!m&&!!e&&(m.r=='core'||m.r=='mentor'||m.r=='owner'||e.by==m.n)};
 const avOK=()=>{const m=me();return !!m&&(m.r=='mentor'||m.r=='core'||m.r=='owner')};
 function evTools(e){if(!evOK(e))return '';
-if(evE==e.id)return `<div class="card"><label>Event name <input id="eet" maxlength="100" value="${esc(e.title)}"></label> <label>Day <input id="eed" type="date" value="${esc(e.date)}"></label> <label>Time <input id="eetm" maxlength="50" value="${esc(e.time||'')}" placeholder="3:45 PM to 5:45 PM"></label><label>Details <textarea id="eepl" maxlength="900">${esc(e.plan||'')}</textarea></label><p><button class="sel" data-evsave="${e.id}">Save changes</button> <button data-evcx>Cancel</button></p></div>`;
+if(evE==e.id)return `<div class="card"><label>Event name <input id="eet" maxlength="100" value="${esc(e.title)}"></label> <label>Day <input id="eed" type="date" value="${esc(e.date)}"></label> ${evEditExtra(e)} <label>Time <input id="eetm" maxlength="50" value="${esc(e.time||'')}" placeholder="3:45 PM to 5:45 PM"></label><label>Details <textarea id="eepl" maxlength="900">${esc(e.plan||'')}</textarea></label><p><button class="sel" data-evsave="${e.id}">Save changes</button> <button data-evcx>Cancel</button></p></div>`;
 if(evDq==e.id)return `<p><b>Delete "${esc(e.title)}" for everyone?</b> <button class="sel" data-evdel="${e.id}">Yes, delete it</button> <button data-evcx>Keep it</button></p>`;
 return `<p><button data-evedit="${e.id}">Edit</button> <button data-evdq="${e.id}">Delete</button></p>`}
 function avTools(k,i,t){if(!avOK())return '';const key=k+'|'+i;
@@ -15,7 +15,7 @@ if('evedit' in d){const x=events.find(q=>q.id==d.evedit);if(evOK(x)){evE=x.id;ev
 if('evdq' in d){const x=events.find(q=>q.id==d.evdq);if(evOK(x)){evDq=x.id;evE='';draw(1)}return}
 if('evsave' in d){const x=events.find(q=>q.id==d.evsave);if(!evOK(x))return;const t=($('#eet').value||'').trim(),dt=($('#eed').value||'').trim();
 if(!t){msg='Please give the event a name.';draw(1);return}if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){msg='Please pick a day for the event.';draw(1);return}
-const o=x.title,od=x.date;x.title=t;x.date=dt;x.time=($('#eetm').value||'').trim();x.plan=($('#eepl').value||'').trim();evE='';ev('Edited event "'+o+'"'+(od!=dt?' (moved from '+od+' to '+dt+')':''));okmsg=od!=dt?'Event moved to '+dt+'.':'Event saved.';render();return}
+const o=x.title,od=x.date;x.title=t;x.date=dt;x.time=($('#eetm').value||'').trim();x.plan=($('#eepl').value||'').trim();evSaveExtra(x);evE='';ev('Edited event "'+o+'"'+(od!=dt?' (moved from '+od+' to '+dt+')':''));okmsg=od!=dt?'Event moved to '+dt+'.':'Event saved.';render();return}
 if('evdel' in d){const k=events.findIndex(q=>q.id==d.evdel);if(k<0||!evOK(events[k]))return;const x=events.splice(k,1)[0];evDq='';ev('Deleted event "'+x.title+'" on '+x.date);okmsg='Event deleted.';render();return}
 if(!avOK())return;const[day,uid]=(d.avedit||d.avrm||d.avsave||'').split('|');
 if('avedit' in d){if(av[day]&&av[day][uid]){avE=day+'|'+uid;draw(1)}return}
