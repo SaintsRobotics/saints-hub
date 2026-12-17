@@ -467,6 +467,11 @@ const ACT={
   kbrowse(){kst='browse';kUser=null;kErr='';resetKiosk();kLast=Date.now();draw(1)},
   kwelcome(){kHome()},
   klogout(){kHome();toast('Logged out.')},
+  kfull(){const d=document,e=d.documentElement;
+    try{if(fsEl()){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+      const r=e.requestFullscreen||e.webkitRequestFullscreen;if(!r){toast('This browser has no full screen button.',1);return}
+      const p=r.call(e);if(p&&p.catch)p.catch(()=>toast('The browser would not go full screen.',1))}
+    catch(x){toast('The browser would not go full screen.',1)}},
   async kexitgo(){const s=ui.stack[ui.stack.length-1],pin=val('iv-kp');if(!pin){s.err='Type your PIN.';return drawLayer()}
     s.busy=true;s.err='';drawLayer();
     try{app2=app2||initializeApp(cfg,'second');const a2=getAuth(app2);await signInWithEmailAndPassword(a2,auth.currentUser.email,pin);await fbSignOut(a2)}
@@ -520,14 +525,16 @@ function printLabels(){
 const kioskBar=()=>kst=='user'
   ?`<div class="ivkbar ivkuser"><span>Signed in as <b>${esc(kUser.n)}</b>. Everything you take or return is recorded under your name.</span><button class="ivlogout" data-iv="klogout">LOG OUT</button></div>`
   :`<div class="ivkbar"><span><b>Just browsing.</b> Look around as much as you like. To take or return something, log in.</span><button data-iv="kwelcome">Log in to take or return</button></div>`;
-const welcomeHtml=()=>`<div class="ivwelcome"><div class="ivwl"><div class="ivwbrand">${typeof LOGO!='undefined'?`<img alt="" src="${LOGO}">`:''}<b>Saints 1899</b></div><div class="ivwmid"><h1 class="ivwt">Parts Inventory</h1><p class="ivws">Find a part, see where it lives, check what is taken and what is running low.</p><button class="ivguest" data-iv="kbrowse">Continue as guest</button><p class="ivwsm">No username or PIN. Guests can look around but cannot change anything.</p></div><p class="mut ivstaff"><button class="lnk" data-iv="kexit">Ignore</button></p></div><div class="ivwr"><div class="ivwcard"><h2 class="ivwh">Log in</h2><p class="mut">To take or return parts. Use your own username and PIN. What you take is recorded under your name.</p><div class="dbform"><label>Username <input id="iv-ku" value="${esc(kU)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label><label>PIN <input id="iv-kpn" class="pin" type="password" autocomplete="off" maxlength="64"></label></div>${kErr?`<p class="sierr" role="alert">${esc(kErr)}</p>`:''}<button class="sel ivbig" data-iv="klogin" ${kBusy?'disabled':''}>${kBusy?'Checking...':'Log in'}</button></div></div></div>`;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOK=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const welcomeHtml=()=>`<div class="ivwelcome"><div class="ivwl"><div class="ivwbrand">${typeof LOGO!='undefined'?`<img alt="" src="${LOGO}">`:''}<b>Saints 1899</b>${fsOK()?`<button class="ivfs" data-iv="kfull">${fsEl()?'Exit full screen':'Full screen'}</button>`:''}</div><div class="ivwmid"><h1 class="ivwt">Parts Inventory</h1><p class="ivws">Find a part, see where it lives, check what is taken and what is running low.</p><button class="ivguest" data-iv="kbrowse">Continue as guest</button><p class="ivwsm">No username or PIN. Guests can look around but cannot change anything.</p></div><p class="mut ivstaff"><button class="lnk" data-iv="kexit">Ignore</button></p></div><div class="ivwr"><div class="ivwcard"><h2 class="ivwh">Log in</h2><p class="mut">To take or return parts. Use your own username and PIN. What you take is recorded under your name.</p><div class="dbform"><label>Username <input id="iv-ku" value="${esc(kU)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label><label>PIN <input id="iv-kpn" class="pin" type="password" autocomplete="off" maxlength="64"></label></div>${kErr?`<p class="sierr" role="alert">${esc(kErr)}</p>`:''}<button class="sel ivbig" data-iv="klogin" ${kBusy?'disabled':''}>${kBusy?'Checking...':'Log in'}</button></div></div></div>`;
 function resetKiosk(){stopCam();Object.assign(ui,{sec:'find',q:'',cat:'',low:false,taken:false,stack:[],n:1,note:''});drawLayer()}
 function kHome(){kst='welcome';kUser=null;kErr='';kBusy=false;kU='';resetKiosk();draw(1)}
 function startKiosk(){
   if(!isShop(realPerson())||cur!=real)return;
   kst='welcome';kUser=null;kErr='';kBusy=false;kU='';
   kiosk=true;document.body.classList.add('ivkiosk');tab='Parts Inventory';resetKiosk();kLast=Date.now();clearInterval(kTimer);kTimer=setInterval(kTick,5000);draw(1)}
-function stopKiosk(){kiosk=false;document.body.classList.remove('ivkiosk');clearInterval(kTimer);kTimer=0;ui.stack=[];drawLayer();draw(1)}
+function stopKiosk(){try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}kiosk=false;document.body.classList.remove('ivkiosk');clearInterval(kTimer);kTimer=0;ui.stack=[];drawLayer();draw(1)}
 function kTick(){
   if(!kiosk)return;
   lastAct=Date.now();            /* this screen is meant to stay on, so the hub's own idle sign-out is held off */
@@ -543,6 +550,7 @@ window.ivKeepOn=()=>{try{return screen=='app'&&!!real&&isShop(realPerson())}catc
 const keepAwake=()=>{try{if(window.ivKeepOn())lastAct=Date.now()}catch(e){}};
 ['visibilitychange','pageshow','focus','online'].forEach(n=>(n=='visibilitychange'?document:window).addEventListener(n,keepAwake,true));
 setInterval(keepAwake,1000);
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{try{if(kiosk&&kst=='welcome')draw(1)}catch(e){}}));
 ['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>{kLast=Date.now()},true));
 
 /* ---------- listening to the page ---------- */

@@ -1,12 +1,13 @@
 /* ---- Calendar: shift sign-ups (mentors and students), who is coming, Expert Needed, new meeting statuses, event types and colors ---- */
-const SHIFT_START='2027-01-01';
+const SHIFT_START='2027-01-01'; /* fallback only: used when the kickoff date is not set, or cannot be read (members cannot read it while the Build season page is locked) */
+const shStart=()=>/^\d{4}-\d{2}-\d{2}$/.test(sCfg.kickoff||'')?sCfg.kickoff:SHIFT_START;
 const SH_DEF=d=>{const w=new Date(d+'T12:00:00').getDay();
 if([1,4,5].includes(w))return [['15:45','17:45'],['17:45','19:00']];
 if(w==2&&['g','ap','am'].includes(st(d)))return [['15:45','17:45'],['17:45','19:00']];
 if(w==3)return [['14:00','16:00'],['16:00','19:00']];
 if(w==0||w==6)return [['10:00','13:00'],['13:00','16:00'],['16:00','19:00']];
 return []};
-const shOn=d=>!!d&&d>=SHIFT_START;
+const shOn=d=>!!d&&d>=shStart();
 const shTime=(d,i)=>{const a=SH_DEF(d)[i-1];return a?tm12(a[0],a[1]):''};
 const shRec=(d,list)=>{const D=SH_DEF(d),a=list.map(i=>D[i-1]).filter(Boolean);return{from:a.map(x=>x[0]).sort()[0],to:a.map(x=>x[1]).sort().slice(-1)[0],sh:list}};
 const daysTo=k=>Math.round((new Date(k+'T12:00:00')-new Date(TODAY+'T12:00:00'))/864e5);
