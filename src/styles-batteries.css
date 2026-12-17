@@ -1,0 +1,86 @@
+/* ===== Batteries (src/js/32-batteries.js) =====
+   Uses the hub's own classes (section, .row, .seg, .sel, .b, .mut, .tw, .dbform) and the hub's color variables
+   (--card --ink --mut --line --edge --btn --onbtn --bg), so light mode and dark mode carry over.
+   Every class below starts with "bat" so nothing can clash with another page. */
+
+/* ---- the three groups: Competition (green), Mid (yellow), Dead (red). Green and red are the hub's own --ok and --off, so they follow light and dark mode. ---- */
+.g-comp,.c-comp{--gc:var(--ok)}
+.g-mid,.c-mid{--gc:#e0a800}
+.g-dead,.c-dead{--gc:var(--off)}
+.batsw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--gc);flex:none;align-self:center}
+.batgroup{margin:20px 0 6px}
+.bathg{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:18px}
+.batnone{margin:4px 0 0 20px}
+
+/* ---- on the page ---- */
+.bat .batnav{margin:0 0 16px}
+.bat .batsearch{flex:1 1 240px;min-width:180px}
+.bat .batsum{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.batchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.batchips .mut{display:inline;margin-right:4px}
+.batchip{min-height:38px;padding:4px 14px;border-radius:999px;font-weight:400}
+.batchip.sel{font-weight:700}
+.batm{color:var(--mut);font-size:13px}
+.batrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:8px 0;padding:12px 16px;min-height:0;
+  text-align:left;font-weight:400;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--gc,var(--line));border-radius:12px;cursor:pointer}
+.batrow:hover,.batrow:focus-visible{border-color:var(--edge);box-shadow:0 0 0 1px var(--edge)}
+.batmain{min-width:0;overflow-wrap:anywhere}
+.batmain b{font-size:18px}
+.batmain .batm{display:block;margin-top:2px}
+.batnums{display:flex;gap:18px;flex:none;text-align:right}
+.batnums b{display:block;font-size:20px;line-height:1.15}
+.batnums small{color:var(--mut)}
+@media (max-width:520px){.batrow{flex-wrap:wrap}.batnums{width:100%;justify-content:flex-start;text-align:left}}
+.batfoot{margin-top:18px}
+
+/* ---- pop-up sheets (look like the hub's pop-ups, with a phone-friendly bottom sheet) ---- */
+#batlayer .batback{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+#batlayer .batsheet{box-sizing:border-box;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;padding:20px 22px 28px;background:var(--card);color:var(--ink);
+  border-radius:16px 16px 0 0;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+@media (min-width:700px){#batlayer .batback{align-items:center;padding:16px}#batlayer .batsheet{border-radius:14px;max-height:88vh}}
+/* the hub makes every number box 90px wide; in these forms each box gets its own full line */
+#batlayer .dbform input,#batlayer .dbform select{width:100%;box-sizing:border-box}
+.bathead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.bathead h3{margin:0;font-size:21px}
+.batwhen{margin:6px 0}
+.battiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
+.battile{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.battile b{display:block;font-size:20px;line-height:1.15}
+.battile small{color:var(--mut)}
+.batact{display:flex;flex-wrap:wrap;gap:8px}
+.batmode{margin:10px 0;padding:10px 14px;border-left:5px solid #f5a623;border-radius:10px;background:var(--bg);color:var(--ink)}
+.batmode .batm{display:inline}
+.batcat{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.batcb{flex:1 1 104px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0;padding:8px 12px;text-align:left;font-weight:400;
+  color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.batcb .batsw{margin-bottom:2px}
+.batcb small{color:var(--mut)}
+.batcb.on{font-weight:700;border-color:var(--gc);box-shadow:0 0 0 1px var(--gc)}
+.battable td,.battable th{white-space:nowrap}
+.battable td:nth-last-child(2){white-space:normal;min-width:120px;max-width:220px}
+.battable td.batcell{white-space:nowrap}
+
+/* ---- the graph: one thin line in the hub's button color, hairline grid, a dot ringed in the card color on every test ---- */
+.batchart{position:relative;max-width:100%;margin:6px 0 14px}
+.batsvg{display:block;max-width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.batgrid{stroke:var(--line);stroke-width:1}
+.batax{fill:var(--mut);font-size:11px}
+.batline{fill:none;stroke:var(--btn);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.batdot{fill:var(--btn);stroke:var(--card);stroke-width:2}
+.bathit{fill:transparent;cursor:pointer;outline:none}
+.bathit:focus-visible{stroke:var(--edge);stroke-width:2}
+.batxh{stroke:var(--mut);stroke-width:1}
+.bathd{fill:none;stroke:var(--btn);stroke-width:2}
+.batend{fill:var(--ink);font-size:12px;font-weight:700}
+.battip{position:absolute;z-index:2;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:13px;line-height:1.35;white-space:nowrap}
+.battip[hidden]{display:none}
+.battip b{font-size:15px}
+.battip span{color:var(--mut)}
+
+#battoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:220;max-width:90vw;padding:12px 18px;border-radius:14px;
+  background:#173a63;color:#fff;font-weight:700;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#battoast.err{background:#b3261e}
+#battoast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){#battoast{transition:none}}
+body.batsheetopen{overflow:hidden}
